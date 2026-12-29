@@ -1,0 +1,33 @@
+name: Check an app update
+run-name: Update check to ${{ inputs.expect_version }}
+on:
+  workflow_dispatch:
+    inputs:
+      from_url:
+        description: Address of the older installer
+        required: true
+      expect_version:
+        description: Version the app should update to
+        required: true
+      feed_before:
+        description: Repository the older app updates from
+        required: true
+        default: pacifica-downloads
+permissions: {}
+jobs:
+  update:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node scripts/check-update.mjs
+        env:
+          FROM_URL: ${{ inputs.from_url }}
+          EXPECT_VERSION: ${{ inputs.expect_version }}
+          EXPECT_FEED_BEFORE: ${{ inputs.feed_before }}
+          EXPECT_FEED_AFTER: pacifica-downloads
