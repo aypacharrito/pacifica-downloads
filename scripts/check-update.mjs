@@ -36,7 +36,8 @@ console.log("installed", started, "| updates from", feed());
 if (feed() !== EXPECT_FEED_BEFORE) fail(`expected it to update from ${EXPECT_FEED_BEFORE}`);
 
 try {ps("Stop-Process -Name Pacifica -Force -ErrorAction SilentlyContinue")} catch {}
-spawn(exe, ["--remote-debugging-port=9333"], {detached: true, stdio: "ignore"}).unref();
+// The home page needs no sign-in, and the update button answers only on pacificacrm.com.
+spawn(exe, ["--remote-debugging-port=9333"], {detached: true, stdio: "ignore", env: {...process.env, PACIFICA_APP_URL: "https://pacificacrm.com/"}}).unref();
 
 async function evaluate(expression) {
   const targets = await (await fetch("http://127.0.0.1:9333/json")).json();
@@ -53,7 +54,7 @@ async function evaluate(expression) {
   return answer.result?.result?.value;
 }
 let state, last = "";
-for (let i = 0; i < 120; i++) {
+for (let i = 0; i < 50; i++) {
   await sleep(5000);
   try {state = await evaluate("window.pacificaDesktop.getUpdateStatus()")} catch (error) {state = {waiting: error.message}}
   const line = JSON.stringify({phase: state?.phase, version: state?.version, message: state?.message, pages: state?.pages, waiting: state?.waiting});
