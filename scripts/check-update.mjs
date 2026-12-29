@@ -30,7 +30,7 @@ for (let i = 0; i < 60 && !(exe = findExe()); i++) await sleep(2000);
 if (!exe) fail("the old version did not install");
 await sleep(5000);
 const version = () => {try {return ps(`(Get-Item -LiteralPath '${exe}').VersionInfo.ProductVersion`).split(".").slice(0, 3).join(".")} catch {return ""}};
-const feed = () => /repo: *(\S+)/.exec(readFileSync(path.join(path.dirname(exe), "resources", "app-update.yml"), "utf8"))?.[1];
+const feed = () => {try {return /repo: *(\S+)/.exec(readFileSync(path.join(path.dirname(exe), "resources", "app-update.yml"), "utf8"))?.[1]} catch {return ""}};
 const started = version();
 console.log("installed", started, "| updates from", feed());
 if (feed() !== EXPECT_FEED_BEFORE) fail(`expected it to update from ${EXPECT_FEED_BEFORE}`);
@@ -64,7 +64,7 @@ for (let i = 0; i < 50; i++) {
 if (state?.phase !== "ready") fail("the update never finished downloading");
 if (state.version !== EXPECT_VERSION) fail(`it offered ${state.version}, expected ${EXPECT_VERSION}`);
 try {console.log("pressed update:", await evaluate("window.pacificaDesktop.installUpdate()"))} catch {console.log("pressed update: the app closed to install")}
-for (let i = 0; i < 60 && version() !== EXPECT_VERSION; i++) await sleep(3000);
+for (let i = 0; i < 60 && !(version() === EXPECT_VERSION && feed()); i++) await sleep(3000);
 await sleep(5000);
 console.log("now installed", version(), "| updates from", feed());
 if (version() !== EXPECT_VERSION) fail("the new version was not installed");
